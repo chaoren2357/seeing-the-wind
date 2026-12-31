@@ -1,0 +1,52 @@
+# Default settings of all cases. Read by seeingthewind/config.py.
+
+scene:
+  track_frames: null  # Numbers of the video frames that have tracks; null = all
+  margin: 1.5  # Edge length of the simulated cube, relative to the largest extent of the object
+  free_fraction: 0.1  # Part of the free Gaussians that is simulated; the others follow the simulated ones next to them
+  clamped_fraction: 0.5  # Same for the clamped Gaussians, which something holds; the others follow their tracks
+  neighbors: 4  # Number of simulated Gaussians that each free Gaussian follows; more make smoother edges
+  part_spacing: 0.0  # Extra depth between neighboring parts, relative to the cube; keeps them from sticking together
+  seed: 42
+
+render:
+  in_video: true  # Background of the arrows: true = the darkened input video, false = one dark color
+
+tracking:  # Only for prepare.py
+  steps: 3000
+  lr: 1.0e-4
+  rigidity: 200.0  # Weight of the relative change of distances between points, against 1 pixel of tracking error
+  smoothness: 100.0  # Weight of the acceleration of the points, relative to their mean distance
+
+simulation:
+  n_grid: 64  # Grid cells along each edge of the simulated cube
+  frame_dt: 0.05  # Real time between two video frames, in s; not the playback time of a slow-motion video
+  substep_dt: 2.0e-5  # In s; a smaller step allows stiffer materials
+  pulse: 0.5  # Part of the time between two video frames in which the force acts, from 0 to 1
+  gravity: [0.0, 9.81, 0.0]  # In m/s^2; y points down in a video. The object is at rest in the first frame despite its weight
+  normal_stiffness: 0.1  # Factor for the shear stiffness along the normal of a sheet; 1 = same in all directions
+
+field:
+  resolution: 8  # Points along each side of a feature plane; few points make a smooth force field
+  channels: 64  # Per feature plane
+  temporal_hidden: 64
+  decoder_hidden: 256
+  decoder_layers: 3  # Includes the output layer
+  scale: 20.0  # Acceleration of the object in m/s^2 for a network output of 1; the force is this times the density
+
+training:
+  seed: 0
+  epochs: 100  # At most, for each interval between two video frames
+  min_epochs: 10
+  tolerance: 3.0e-4  # In m; after min_epochs, the fit stops when the mean position error is below this
+  patience: 20  # The fit also stops after this many epochs without progress
+  lr: 1.0e-3
+  adam_eps: 1.0e-4  # With the usual 1e-8, the first steps would be equally large in x, y, and z
+  lr_decay: 0.5
+  lr_patience: 8  # Epochs without progress until lr is multiplied by lr_decay
+  # Position errors up to max(noise_floor, noise_fraction * mean motion of the free particles) count as noise
+  noise_fraction: 0.1
+  noise_floor: 3.0e-4  # In m
+  small_force: 0.05  # Weight of the distance that the force would move a free particle, against the position error
+  spatial_smoothness: 1.0e-3
+  temporal_smoothness: 1.0e-3

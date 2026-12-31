@@ -1,0 +1,26 @@
+# Four sheets of paper on a line. Read by prepare.py, material.py, and train.py in seeingthewind/.
+output: outputs/stickers
+
+scene:
+  path: data/stickers
+  neighbors: 48
+  part_spacing: 0.3
+
+camera:
+  fx: 1334
+  fy: 1129
+  cx: 480
+  cy: 269
+  width: 960
+  height: 540
+
+tracking:
+  smoothness: 50.0
+
+simulation:
+  substep_dt: 1.3e-5
+  normal_stiffness: 1.0
+
+training:
+  lr: 2.0e-3
+  small_force: 0.03

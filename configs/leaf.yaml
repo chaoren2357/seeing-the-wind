@@ -1,0 +1,19 @@
+# A maple leaf in the wind. Read by prepare.py, material.py, and train.py in seeingthewind/.
+output: outputs/leaf
+
+scene:
+  path: data/leaf
+  free_fraction: 0.2
+  clamped_fraction: 1.0
+
+camera:
+  fx: 1335
+  fy: 1151
+  cx: 480
+  cy: 265
+  width: 960
+  height: 540
+
+training:
+  noise_fraction: 0.2
+  small_force: 0.1

@@ -1,0 +1,47 @@
+[project]
+name = "seeingthewind"
+version = "0.1.0"
+description = "Seeing the Wind from a Falling Leaf (NeurIPS 2025): recovers invisible forces from video"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = "==3.10.*"
+dependencies = [
+  "torch==2.4.1",
+  "warp-lang==1.11.1",
+  "gsplat==1.5.3",
+  "setuptools<81",  # gsplat imports setuptools and packaging, but does not declare them
+  "packaging",
+  "numpy>=1.24,<3",
+  "omegaconf>=2.3",
+  "plyfile>=1.0",
+  "imageio[ffmpeg]>=2.34",
+  "openai>=2",
+  "tqdm",
+]
+
+[tool.uv]
+package = true
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+# Prebuilt CUDA kernels. The wheel on PyPI compiles them at the first run, which needs a CUDA toolkit
+gsplat = { url = "https://github.com/nerfstudio-project/gsplat/releases/download/v1.5.3/gsplat-1.5.3%2Bpt24cu124-cp310-cp310-linux_x86_64.whl" }
+
+[tool.hatch.build.targets.wheel]
+packages = ["seeingthewind"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"configs/base.yaml" = "seeingthewind/base.yaml"
+
+[tool.ruff]
+line-length = 120
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

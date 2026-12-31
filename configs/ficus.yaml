@@ -1,0 +1,49 @@
+# A ficus tree in a simulated wind. Read by synthesize.py and train.py in seeingthewind/.
+output: outputs/ficus
+
+scene:
+  path: data/ficus
+  margin: 2.0
+  clamped_fraction: 1.0  # All particles of the pot. With fewer, the tree slowly tilts in the pot
+
+camera:
+  position: [0.1, -5.0, 0.3]  # In m; z points up
+  target: [0.1, 0.0, 0.05]
+  fx: 1120
+  fy: 1120
+  cx: 480
+  cy: 270
+  width: 960
+  height: 540
+
+render:
+  in_video: false  # There is no real video
+
+wind:  # Only for synthesize.py
+  frames: 60
+  strength: 4800.0  # Largest horizontal force per unit volume, in N/m^3, before the change by `variation`
+  gusts: 2  # Number of gusts in the video
+  turn: 1.0  # Largest angle between the wind and the x axis, seen from above, in radians
+  variation: 0.3  # 0.3 = the strength changes by up to 30 % with the height z
+  wavelength: 2.0  # In m; this is half a wave: the strength follows sin(pi * z / wavelength)
+  clamped_below: -0.5  # In m; nothing below this height moves
+
+material:  # Only for synthesize.py, which writes it to material.json
+  density: 600.0  # In kg/m^3
+  youngs_modulus: 1.0e+8  # In Pa. If much lower, the tree falls over. If higher, vertical forces hardly move the tree
+  poisson_ratio: 0.4
+  type: elastic  # elastic, elastoplastic, or viscoplastic
+  yield_stress: 0.0  # In Pa; not used for elastic
+  viscosity: 0.0  # In Pa s; only used for viscoplastic
+
+simulation:
+  frame_dt: 0.04
+  substep_dt: 5.0e-5  # Larger than the default is stable here, because the tree and so the grid cells are large
+  normal_stiffness: 1.0  # Same in all directions, because a tree is not a sheet
+  gravity: [0.0, 0.0, -9.81]  # In this case, z points up
+
+training:
+  tolerance: 1.0e-4
+  noise_fraction: 0.02
+  noise_floor: 5.0e-5
+  small_force: 0.0
